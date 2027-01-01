@@ -66,7 +66,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
 .budget-total b{font-size:22px;overflow-wrap:anywhere}
 .budget-total.over{color:var(--exp)}
 .budget-foot{margin-top:6px;font-size:13px;color:var(--muted)}
-.budget-foot b{color:var(--ink)}
+.daily-cash{margin-top:10px;font-size:13px;color:var(--muted)}
+.daily-cash b{display:block;font-size:21px;color:var(--accent)}
 .budget-foot .link{min-height:32px}
 .track{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
 .fill{height:100%;border-radius:99px;background:var(--accent)}
@@ -527,9 +528,11 @@ function accById(id){for(var i=0;i<S.accts.length;i++)if(S.accts[i].id===id)retu
 function accOf(t){return accById(t.acc)?t.acc:S.accts[0].id;}
 function accName(id){var a=accById(id);return a?a.name:S.accts[0].name;}
 function defAcc(){return accById(S.lastAcc)?S.lastAcc:S.accts[0].id;}
-function accBalances(){
+function accBalances(today){
+  var cutoff=ymd(today||new Date());
   var b={};S.accts.forEach(function(a){b[a.id]=0;});
   S.txs.forEach(function(t){
+    if(t.date>cutoff)return;
     var f=accOf(t);
     if(t.type==='i')b[f]+=t.amt;
     else if(t.type==='e')b[f]-=t.amt;
@@ -816,10 +819,11 @@ var ICO={
 function selTx(){var s=S.sel||{};return filtered().filter(function(t){return s[t.id];});}
 function sums(tx){var i=0,e=0;tx.forEach(function(t){if(t.type==='i')i+=t.amt;else if(t.type==='e')e+=t.amt;});return {i:i,e:e};}
 function daysIn(m){var p=m.split('-');return new Date(+p[0],+p[1],0).getDate();}
-function budgetStatus(spent,today){
-  var leftCents=Math.round((S.budget-spent)*100);
-  var days=S.month===ym(today)?daysIn(S.month)-today.getDate()+1:0;
-  return {left:leftCents/100,days:days,daily:days?Math.floor(Math.max(0,leftCents)/days)/100:0};
+function availableCash(today){
+  var balances=accBalances(today);
+  var cents=S.accts.reduce(function(sum,a){return sum+Math.round(balances[a.id]*100);},0);
+  var days=daysIn(ym(today))-today.getDate()+1;
+  return {balance:cents/100,days:days,daily:Math.floor(Math.max(0,cents)/days)/100};
 }
 
 /* ---------- ไอคอนหมวดหมู่น่ารัก ๆ (SVG ในตัว ขยับเมื่อแตะ/วางเมาส์/เลือก/เพิ่งบันทึก) ---------- */
@@ -910,18 +914,23 @@ function listBody(){
   return h+listView(tx);
 }
 function summary(s,yr){
-  var bal=s.i-s.e,balTxt=(bal<0?'−':'')+money(Math.abs(bal)),balCls='bal num'+(bal<0?' neg':'');
-  var h='<section class="card"><div class="bal-label">'+(yr?'คงเหลือปีนี้':'คงเหลือเดือนนี้')+'</div>'+(yr?'<div class="'+balCls+'">'+balTxt+'</div>':'<button type="button" class="'+balCls+'" data-act="adjust" aria-label="คงเหลือ '+balTxt+' แตะเพื่อปรับยอด">'+balTxt+'</button>');
+  var today=new Date(),cash=!yr&&S.month===ym(today)?availableCash(today):null;
+  var bal=cash?cash.balance:s.i-s.e;
+  var balTxt=(bal<0?'−':'')+money(Math.abs(bal)),balCls='bal num'+(bal<0?' neg':'');
+  var label=cash?'เงินคงเหลือทุกบัญชี ณ วันนี้':(yr?'รายรับสุทธิทั้งปี':'รายรับสุทธิเดือนนี้');
+  var h='<section class="card"><div class="bal-label">'+label+'</div>'+(yr?'<div class="'+balCls+'">'+balTxt+'</div>':'<button type="button" class="'+balCls+'" data-act="adjust" aria-label="'+label+' '+balTxt+' แตะเพื่อปรับยอด">'+balTxt+'</button>');
+  if(cash){
+    h+='<div class="daily-cash">ถึงสิ้นเดือนอีก '+cash.days+' วันรวมวันนี้<b class="num">ใช้ได้เฉลี่ย '+money(cash.daily)+'/วัน</b></div>';
+  }
   h+='<div class="split"><div class="pill inc"><small>รายรับ</small><b class="num">'+money(s.i)+'</b></div><div class="pill exp"><small>รายจ่าย</small><b class="num">'+money(s.e)+'</b></div></div>';
   if(!yr&&S.budget>0){
-    var budget=budgetStatus(s.e,new Date()),over=budget.left<0;
+    var left=Math.round((S.budget-s.e)*100)/100,over=left<0;
     var pct=Math.min(100,s.e/S.budget*100),cls=over?'over':(pct>80?'warn':'');
-    h+='<div class="budget budget-summary"><div class="budget-total'+(over?' over':'')+'"><span>'+(over?'เกินงบ':'งบเหลือ')+'</span><b class="num">'+money(Math.abs(budget.left))+'</b></div>';
+    h+='<div class="budget budget-summary"><div class="budget-total'+(over?' over':'')+'"><span>'+(over?'เกินงบ':'งบเหลือ')+'</span><b class="num">'+money(Math.abs(left))+'</b></div>';
     h+='<div class="row"><span class="num">ใช้ไป '+money(s.e)+' จาก <button type="button" class="bud-btn num" data-act="edit-budget" aria-label="แก้งบรายเดือน '+money(S.budget)+'">'+money(S.budget)+'</button></span></div>';
     h+='<div class="track" role="progressbar" aria-label="การใช้งบรายเดือน" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'" aria-valuetext="ใช้ไป '+money(s.e)+' จากงบ '+money(S.budget)+'"><div class="fill '+cls+'" style="width:'+pct+'%"></div></div>';
     if(S.tab==='home'){
       h+='<div class="budget-foot">';
-      if(budget.days)h+='<span>เหลือ '+budget.days+' วันรวมวันนี้ · เฉลี่ย <b class="num">'+money(budget.daily)+'/วัน</b></span>';
       h+='<button type="button" class="link" data-act="budget-expenses" data-type="e">ดูรายจ่ายที่นับในงบ</button></div>';
     }
     h+='</div>';
@@ -980,7 +989,6 @@ function periodView(tx,s,yr){
     var avg=s.e/el,maxDay=0,maxIdx=0;perDay.forEach(function(v,i){if(v>maxDay){maxDay=v;maxIdx=i;}});
     card('ใช้เฉลี่ยต่อวัน',money(avg),isCur?'คาดว่าสิ้นเดือน '+money(avg*nd):'');
     card('วันที่ใช้มากสุด',money(maxDay),maxDay>0?'วันที่ '+(maxIdx+1):'');
-    if(S.budget>0&&isCur){var budget=budgetStatus(s.e,now);card('ใช้ได้ต่อวันตลอดเดือนที่เหลือ ('+budget.days+' วัน)',budget.left<0?'เกินงบแล้ว':money(budget.daily),'',true);}
     extra='<h2><span>รายจ่ายรายวัน</span><span class="num">รวม '+money(s.e)+'</span></h2><div class="card" id="daily" style="padding:14px 12px">'+dailyInner()+'</div>';
   }else{
     var inc=new Array(12).fill(0),exp=new Array(12).fill(0);
