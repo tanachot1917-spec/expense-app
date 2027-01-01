@@ -1,5 +1,5 @@
 // เปลี่ยนเลขเวอร์ชันทุกครั้งที่อัพเดทแอพ เพื่อให้เครื่องดึงไฟล์ใหม่
-const VERSION = 'v25';
+const VERSION = 'v26';
 const CACHE = 'rr-' + VERSION;
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-maskable-512.png',
   'ocr/tesseract.min.js', 'ocr/worker.min.js', 'ocr/tesseract-core-lstm.wasm.js', 'ocr/tha.traineddata.gz', 'ocr/eng.traineddata.gz'];
