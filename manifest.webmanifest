@@ -6,7 +6,12 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
+  "shortcuts": [
+    {"name": "เพิ่มรายจ่าย", "url": "./#expense"},
+    {"name": "เพิ่มรายรับ", "url": "./#income"},
+    {"name": "โอนระหว่างบัญชี", "url": "./#transfer"}
+  ],
   "background_color": "#EDF1F3",
   "theme_color": "#2446C4",
   "icons": [
