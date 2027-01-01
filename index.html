@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>สมุดรายรับรายจ่าย</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2446C4" id="tc">
+<meta name="theme-color" content="#0C2530" id="tc">
 <script>
 try{
   if(localStorage.getItem('rr_lock'))document.documentElement.classList.add('locked');
-  var colors={dark:'#0E171C',ocean:'#06161C',sakura:'#D6457A',light:'#2446C4'};
+  var colors={dark:'#16232A',ocean:'#0C2530',sakura:'#FFFFFF',light:'#FFFFFF'};
   var theme=localStorage.getItem('rr_theme');
   if(!Object.prototype.hasOwnProperty.call(colors,theme))theme='dark';
   document.documentElement.setAttribute('data-theme',theme);
@@ -1365,17 +1365,17 @@ function entrySheet(t,isRec,initialType,slip){
   }
   if(!editing&&!slip)setTimeout(function(){var a=document.getElementById('f-amt');if(a)a.focus();},50);
 }
-var THEMES=[ /* id, ชื่อ, สีพื้น, สีการ์ด, สีเน้น, สีแถบสถานะ */
-  ['dark','มืด','#0E171C','#16232A','#7C95FF','#0E171C'],
-  ['light','สว่าง','#EDF1F3','#FFFFFF','#2446C4','#2446C4'],
-  ['ocean','ทะเล','#06161C','#0C2530','#4FD1C5','#06161C'],
-  ['sakura','ซากุระ','#FFF1F4','#FFFFFF','#D6457A','#D6457A'],
+var THEMES=[ /* id, ชื่อ, สีพื้น, สีการ์ด, สีเน้น */
+  ['dark','มืด','#0E171C','#16232A','#7C95FF'],
+  ['light','สว่าง','#EDF1F3','#FFFFFF','#2446C4'],
+  ['ocean','ทะเล','#06161C','#0C2530','#4FD1C5'],
+  ['sakura','ซากุระ','#FFF1F4','#FFFFFF','#D6457A'],
 ];
 function curTheme(){var t='';try{t=localStorage.getItem('rr_theme')||'';}catch(e){}for(var i=0;i<THEMES.length;i++)if(THEMES[i][0]===t)return t;return 'dark';}
 function setTheme(t){
   try{localStorage.setItem('rr_theme',t);}catch(e){}
   var r=document.documentElement;r.setAttribute('data-theme',t);
-  var m=document.getElementById('tc'),f=THEMES.filter(function(x){return x[0]===t;})[0];if(m&&f)m.setAttribute('content',f[5]);
+  document.getElementById('tc').content=getComputedStyle(r).getPropertyValue('--surface').trim();
 }
 function themeChips(){var c=curTheme();return THEMES.map(function(t){return '<button type="button" class="thm" data-th="'+t[0]+'" aria-pressed="'+(t[0]===c)+'"><span class="sw" style="background:'+t[2]+'"><i style="background:'+t[3]+'"></i><b style="background:'+t[4]+'"></b><u></u></span>'+t[1]+'</button>';}).join('');}
 /* ---------- เป้าหมายออม: ติดตามเงินเก็บแยกจากยอดบัญชี (ไม่หักหรือเพิ่มเงินในบัญชี) เก็บใน rr_goals ---------- */
