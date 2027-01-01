@@ -9,7 +9,7 @@
 <script>
 try{
   if(localStorage.getItem('rr_lock'))document.documentElement.classList.add('locked');
-  var colors={dark:'#141E26',black:'#0D0D0F',ocean:'#0C212B',sakura:'#FFFFFF',light:'#FFFFFF'};
+  var colors={dark:'#141E26',black:'#0D0D0F',gold:'#14110D',ocean:'#0C212B',sakura:'#FFFFFF',light:'#FFFFFF'};
   var theme=localStorage.getItem('rr_theme');
   if(!Object.prototype.hasOwnProperty.call(colors,theme))theme='dark';
   document.documentElement.setAttribute('data-theme',theme);
@@ -81,6 +81,19 @@ try{
   --shadow-sm:0 2px 10px rgba(0,0,0,.55);
   --shadow-md:0 16px 38px rgba(0,0,0,.74);
   --shadow-accent:0 10px 26px rgba(255,255,255,.16);
+  color-scheme:dark;
+}
+:root[data-theme="gold"]{
+  --bg:#090806;
+  --bg-glow:radial-gradient(ellipse 85% 42% at 50% -10%,rgba(230,185,102,.18),transparent 72%);
+  --surface:#14110D; --surface-2:#1E1913; --glass:rgba(14,12,9,.86);
+  --ink:#F7F1E5; --muted:#A89A82; --line:rgba(230,185,102,.13); --line-strong:rgba(230,185,102,.24);
+  --accent:#E6B966; --accent-2:#F4D590; --accent-soft:rgba(230,185,102,.14); --accent-ink:#141008;
+  --inc:#46D49A; --exp:#FF8674; --inc-bg:rgba(70,212,154,.14); --exp-bg:rgba(255,134,116,.14); --warn:#F5C249;
+  --hero-bg:linear-gradient(155deg,#221C13 0%,#120F0B 56%,#1D170E 100%);
+  --shadow-sm:0 2px 10px rgba(0,0,0,.46);
+  --shadow-md:0 16px 38px rgba(0,0,0,.64);
+  --shadow-accent:0 10px 26px rgba(230,185,102,.28);
   color-scheme:dark;
 }
 :root[data-theme="ocean"]{
@@ -284,6 +297,8 @@ nav .tab[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
 :root[data-theme="dark"] .seg button[aria-pressed="true"].e,:root[data-theme="dark"] .seg button[aria-pressed="true"].i{color:#0B1116}
 :root[data-theme="black"] .seg button[aria-pressed="true"].e,:root[data-theme="black"] .seg button[aria-pressed="true"].i{color:#000000}
 :root[data-theme="black"] .scan-ico{background:rgba(0,0,0,.10)}
+:root[data-theme="gold"] .seg button[aria-pressed="true"].e,:root[data-theme="gold"] .seg button[aria-pressed="true"].i{color:#141008}
+:root[data-theme="gold"] .scan-ico{background:rgba(20,16,8,.14)}
 :root[data-theme="ocean"] .seg button[aria-pressed="true"].e,:root[data-theme="ocean"] .seg button[aria-pressed="true"].i{color:#04141A}
 .seg.neutral{margin:14px 0 0}
 .seg.neutral button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 30%,transparent)}
@@ -1587,6 +1602,7 @@ function entrySheet(t,isRec,initialType,slip){
 var THEMES=[ /* id, ชื่อ, สีพื้น, สีการ์ด, สีเน้น */
   ['dark','มืด','#0B1116','#141E26','#7D96FF'],
   ['black','ดำสนิท','#000000','#141418','#F0F2F5'],
+  ['gold','ทองดำ','#090806','#1E1913','#E6B966'],
   ['light','สว่าง','#F2F5F8','#FFFFFF','#2451D6'],
   ['ocean','ทะเล','#061319','#0C212B','#4ED4C8'],
   ['sakura','ซากุระ','#FDF2F5','#FFFFFF','#D13F76'],
