@@ -899,6 +899,20 @@ function updateFullscreenButton(){
   button.innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
 }
 document.addEventListener('fullscreenchange',updateFullscreenButton);
+// Older Android installations can still launch in standalone mode.
+if(document.fullscreenEnabled && matchMedia('(pointer: coarse)').matches &&
+   matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches){
+  document.addEventListener('click',function enterOnFirstTap(event){
+    if(!event.isTrusted)return;
+    var target=event.target;
+    if(target.closest('input,select,textarea,label,a,#camera,#gallery,#s-restore,#s-backup,#s-export,#lockscr,.sheet'))return;
+    document.removeEventListener('click',enterOnFirstTap,true);
+    if(document.fullscreenElement||target.closest('[data-act="fullscreen"]'))return;
+    document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(function(){
+      // Keep the manual control available when automatic entry is declined.
+    });
+  },true);
+}
 async function toggleFullscreen(){
   try{
     if(document.fullscreenElement)await document.exitFullscreen();
