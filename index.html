@@ -438,6 +438,9 @@ html.locked #app,html.locked nav{visibility:hidden}
 header{flex-wrap:wrap}
 .header-actions{margin-left:auto}
 html:fullscreen{background:var(--bg);overflow-y:auto}
+@media (display-mode: fullscreen){
+  html:not(:fullscreen) [data-act="fullscreen"]{display:none}
+}
 @media(max-width:390px){.month h1{min-width:0;font-size:16px}.header-actions{gap:2px}}
 .filters :is(select,input:not([type=checkbox])){font-size:16px;min-width:0}
 nav .tab{display:grid;justify-items:center;gap:3px;padding:5px}

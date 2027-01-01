@@ -5,7 +5,7 @@
   "lang": "th",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "any",
   "shortcuts": [
     {"name": "เพิ่มรายจ่าย", "url": "./#expense"},
