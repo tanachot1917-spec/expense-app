@@ -1,7 +1,7 @@
 // เปลี่ยนเลขเวอร์ชันทุกครั้งที่อัพเดทแอพ เพื่อให้เครื่องดึงไฟล์ใหม่
-const VERSION = 'v21';
+const VERSION = 'v22';
 const CACHE = 'rr-' + VERSION;
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png',
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-maskable-512.png',
   'ocr/tesseract.min.js', 'ocr/worker.min.js', 'ocr/tesseract-core-lstm.wasm.js', 'ocr/tha.traineddata.gz', 'ocr/eng.traineddata.gz'];
 
 self.addEventListener('install', e => {
@@ -17,6 +17,6 @@ self.addEventListener('fetch', e => {
     fetch(e.request, { cache: 'no-cache' }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
       return res;
-    }).catch(() => caches.match(e.request).then(r => r || caches.match('index.html')))
+    }).catch(() => caches.match(e.request).then(r => r || (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error())))
   );
 });
