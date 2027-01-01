@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>สมุดรายรับรายจ่าย</title>
+<title>Tally</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141E26" id="tc">
 <script>
@@ -19,7 +19,7 @@ try{
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="รายรับรายจ่าย">
+<meta name="apple-mobile-web-app-title" content="Tally">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1730,7 +1730,7 @@ function showLock(){
   if(!cfg){unlock();return;}
   document.documentElement.classList.add('locked');
   var box=document.getElementById('lockscr');
-  var api=pinPad(box,{title:'ใส่ PIN',sub:'เพื่อเปิดสมุดรายรับรายจ่าย',fp:!!cfg.c,
+  var api=pinPad(box,{title:'ใส่ PIN',sub:'เพื่อเปิด Tally',fp:!!cfg.c,
     extra:'<button type="button" class="link pin-link" id="pin-forgot">ลืม PIN?</button>',
     onDone:function(pin,api){
       var now=Date.now();
@@ -1785,7 +1785,7 @@ function enrollFp(done){
   var chk=PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable():Promise.resolve(true);
   chk.then(function(av){
     if(!av){done(false,'เครื่องนี้ยังไม่ได้ตั้งค่าลายนิ้วมือหรือการล็อกหน้าจอ');return;}
-    return navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'สมุดรายรับรายจ่าย'},user:{id:rnd(16),name:'local-user',displayName:'ผู้ใช้'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}})
+    return navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Tally'},user:{id:rnd(16),name:'local-user',displayName:'ผู้ใช้'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}})
       .then(function(cred){var c=lockCfg();c.c=b64(cred.rawId);lsSet('rr_lock',JSON.stringify(c));done(true);});
   }).catch(function(){done(false,'ตั้งค่าลายนิ้วมือไม่สำเร็จ');});
 }
@@ -2295,7 +2295,7 @@ function firstRun(){
     return '<div class="start-row"><i style="background:'+esc(HEX.test(account.color)?account.color:'#7A8A96')+'"></i><label for="start-'+esc(account.id)+'">'+esc(account.name)+'</label>'+
       '<div class="start-inp"><span>฿</span><input type="number" min="0" step="0.01" inputmode="decimal" id="start-'+esc(account.id)+'" placeholder="0.00"></div></div>';
   }).join('');
-  openSheet('<div class="welcome-head"><div class="welcome-mark" aria-hidden="true">'+ICO.wallet+'</div><h3>ยินดีต้อนรับสู่สมุดรายรับรายจ่าย</h3><p class="hint" style="margin:0">กรอกเงินที่มีอยู่ตอนนี้ ยอดตั้งต้นจะแยกจากรายรับของเดือน (แก้ภายหลังได้ในตั้งค่า)</p></div>'+
+  openSheet('<div class="welcome-head"><div class="welcome-mark" aria-hidden="true">'+ICO.wallet+'</div><h3>ยินดีต้อนรับสู่ Tally</h3><p class="hint" style="margin:0">กรอกเงินที่มีอยู่ตอนนี้ ยอดตั้งต้นจะแยกจากรายรับของเดือน (แก้ภายหลังได้ในตั้งค่า)</p></div>'+
     rows+'<div class="field one" style="margin-top:12px"><div><label for="start-budget">งบรายจ่ายต่อเดือน (ถ้ามี)</label>'+
     '<input id="start-budget" type="number" min="0" step="0.01" inputmode="decimal" placeholder="ไม่จำกัดงบ"></div></div>'+
     '<div class="err" role="alert"></div><div class="actions"><button type="button" class="btn ghost" id="skip-start">ข้าม</button>'+
